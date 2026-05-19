@@ -1,0 +1,12 @@
+name = "splatready-api"
+main = "src/index.ts"
+compatibility_date = "2024-05-12"
+
+[vars]
+RAPIDAPI_PROXY_SECRET = "splatready_dev_secret_2026"
+ADMIN_SECRET = "splatready_admin_super_secret"
+
+[[kv_namespaces]]
+binding = "SPLAT_SESSIONS"
+id = "d32f1b7b125b49ea96009a23167d5926"
+preview_id = "d32f1b7b125b49ea96009a23167d5926"

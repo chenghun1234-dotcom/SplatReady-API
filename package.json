@@ -1,0 +1,22 @@
+{
+  "name": "splatready-api",
+  "version": "1.0.0",
+  "description": "Video-to-3D Gaussian Splatting Engine for AI Creators - Stateless, P2P & Local-First Cloudflare Edge API",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "hono": "^4.3.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240512.0",
+    "typescript": "^5.4.5",
+    "wrangler": "^3.55.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

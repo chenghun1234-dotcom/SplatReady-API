@@ -1,0 +1,332 @@
+# openapi.yaml
+openapi: 3.0.3
+info:
+  title: SplatReady API
+  description: >
+    Stateless, Video-to-3D Gaussian Splatting Edge Engine for AI Creators.
+    Features robust WebRTC P2P streaming, client-side Wasm decimation broker, and cost-free Telegram Bot storage archiving.
+  version: 1.0.0
+servers:
+  - url: https://splatready-api.eieu1234-26f.workers.dev
+    description: Production Cloudflare Edge Server
+paths:
+  /api/upload-video:
+    post:
+      summary: Upload Video Stream Ingestion
+      description: >
+        Ingests video details and initializes a stateless 3D Splatting task session. 
+        Supports WebRTC broker offers to bypass edge data hosting fees directly to GPU cluster RAM, 
+        or triggers automated Telegram Document cloud archiving.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - videoName
+                - resolution
+                - tier
+              properties:
+                videoName:
+                  type: string
+                  description: The file name of the video target to process.
+                  example: "cafe_interior_seoul.mp4"
+                resolution:
+                  type: string
+                  enum: [1080p, 4K]
+                  description: Target resolution optimization standard. 4K requires Pro/Ultra.
+                  example: "1080p"
+                tier:
+                  type: string
+                  enum: [free, pro, ultra, enterprise]
+                  description: The RapidAPI plan tier of the invoking customer.
+                  example: "pro"
+                webrtcEnabled:
+                  type: boolean
+                  description: True if streaming optimized frame/feature blocks directly via WebRTC data channel.
+                  default: false
+                  example: true
+      responses:
+        '200':
+          description: Ingestion accepted and session created successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  session:
+                    $ref: '#/components/schemas/SplatSession'
+        '403':
+          description: Forbidden resolution settings for subscription plan.
+        '401':
+          description: Unauthorized request. Missing or invalid secret.
+        '500':
+          description: Internal processing failure.
+
+  /api/process-splat:
+    post:
+      summary: Trigger or Step Gaussian Training Loop
+      description: >
+        Advances SfM bundle adjustment camera aligning and trains 3D Gaussians. 
+        Calculates loss values and returns ongoing training telemetry.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: string
+                  description: Splat session task ID.
+                  example: "splat_x8h2k9p1a"
+      responses:
+        '200':
+          description: Training state processed successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  session:
+                    $ref: '#/components/schemas/SplatSession'
+        '404':
+          description: Splat session not found.
+        '500':
+          description: Processing failed.
+
+  /api/export-model:
+    get:
+      summary: Export Trained 3D Splat Assets
+      description: >
+        Returns final trained .ply binary model link, env environment HDRI, and Depth Maps for AI 드라마 optimization.
+      parameters:
+        - name: id
+          in: query
+          description: Splat task session ID.
+          required: true
+          schema:
+            type: string
+            example: "splat_x8h2k9p1a"
+      responses:
+        '200':
+          description: 3D Gaussian Splatting assets exported successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  session_id:
+                    type: string
+                    example: "splat_x8h2k9p1a"
+                  ply_model:
+                    type: string
+                    example: "https://splatready.dev/assets/model_splat_x8h2k9p1a.ply"
+                  ai_package:
+                    type: object
+                    properties:
+                      hdri_environment_map:
+                        type: string
+                        example: "https://splatready.dev/assets/hdri_splat_x8h2k9p1a.png"
+                      depth_map:
+                        type: string
+                        example: "https://splatready.dev/assets/depth_splat_x8h2k9p1a.png"
+                  saved_telemetry:
+                    type: object
+                    properties:
+                      telegram_archived:
+                        type: boolean
+                        example: true
+                      telegram_file_id:
+                        type: string
+                        example: "tg_doc_cafe_seoul_ply"
+                      webrtc_p2p_direct:
+                        type: boolean
+                        example: false
+        '202':
+          description: Splat training still in progress.
+        '404':
+          description: Session not found.
+
+  /api/metadata-extract:
+    post:
+      summary: Spatial Object coordinate triggers extraction
+      description: Returns extracted 3D coordinates and bounding boxes of objects in front of the camera in JSON format.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: string
+                  description: Splat task ID.
+                  example: "splat_x8h2k9p1a"
+      responses:
+        '200':
+          description: Bounding boxes calculated.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  session_id:
+                    type: string
+                    example: "splat_x8h2k9p1a"
+                  resolution:
+                    type: string
+                    example: "1080p"
+                  objects:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ExtractedObject3D'
+        '404':
+          description: Session not found.
+
+  /api/stats:
+    get:
+      summary: Retrieve Edge Telemetry
+      description: Returns serverless stateless storage metrics, P2P bandwidth saved, and GPU worker nodes health.
+      responses:
+        '200':
+          description: Stats returned.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  telemetry:
+                    type: object
+                    properties:
+                      total_sessions:
+                        type: integer
+                        example: 450
+                      active_completed_splats:
+                        type: integer
+                        example: 395
+                      bandwidth_saved_gb:
+                        type: number
+                        format: float
+                        example: 412.85
+                      server_storage_bytes:
+                        type: integer
+                        example: 0
+                      gpu_cluster_nodes:
+                        type: string
+                        example: "active_ready"
+
+components:
+  securitySchemes:
+    RapidApiKey:
+      type: apiKey
+      name: X-RapidAPI-Proxy-Secret
+      in: header
+      description: RapidAPI Security Proxy Secret Header.
+
+  schemas:
+    SplatSession:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "splat_x8h2k9p1a"
+        videoName:
+          type: string
+          example: "cafe_interior_seoul.mp4"
+        duration:
+          type: number
+          example: 15.4
+        resolution:
+          type: string
+          example: "1080p"
+        framesCount:
+          type: integer
+          example: 180
+        status:
+          type: string
+          enum: [uploaded, colmap_processing, training, completed, failed]
+          example: "training"
+        progress:
+          type: integer
+          example: 45
+        metrics:
+          type: object
+          properties:
+            psnr:
+              type: number
+              format: float
+              example: 21.4
+            loss:
+              type: number
+              format: float
+              example: 0.184
+            activeGaussians:
+              type: integer
+              example: 45800
+        tier:
+          type: string
+          example: "pro"
+        webrtcEnabled:
+          type: boolean
+          example: true
+        telegramFileId:
+          type: string
+          nullable: true
+          example: "tg_doc_seoul_cafe_video_ref"
+        createdAt:
+          type: integer
+          example: 1715622340000
+        completedAt:
+          type: integer
+          nullable: true
+          example: null
+
+    ExtractedObject3D:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "obj_desk"
+        label:
+          type: string
+          example: "Vintage Coffee Table"
+        confidence:
+          type: number
+          format: float
+          example: 0.94
+        box:
+          type: array
+          description: "Bounding Box coordinates [X, Y, Z, DX, DY, DZ]"
+          items:
+            type: number
+          example: [0.24, -0.45, 0.12, 1.2, 0.8, 0.55]
+        size:
+          type: array
+          description: "Dimensional measurements in meters [Width, Height, Depth]"
+          items:
+            type: number
+          example: [1.2, 0.8, 0.55]
+
+security:
+  - RapidApiKey: []
